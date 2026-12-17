@@ -1,0 +1,33 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Create Mochi Diary Account{% endblock %}
+
+{% block content %}
+<article class="auth-card">
+    <div class="auth-mark" aria-hidden="true">&#10022;</div>
+    <p class="eyebrow">Before we begin</p>
+    <h1>Create your account</h1>
+    <p class="auth-copy">Choose a username and password, then add a hint for recovery.</p>
+
+    <form method="post" class="task-form">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <span class="help-text">{{ field.help_text|safe }}</span>
+                {% endif %}
+                {% for error in field.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="button button-primary auth-submit">Create account</button>
+    </form>
+
+    <div class="auth-links">
+        <a href="{% url 'tasks:login' %}">Already have an account? Sign in</a>
+    </div>
+</article>
+{% endblock %}

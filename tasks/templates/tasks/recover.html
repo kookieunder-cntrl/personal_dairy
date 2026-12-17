@@ -1,0 +1,48 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Recover Password | Taskflow{% endblock %}
+
+{% block content %}
+<article class="auth-card">
+    <div class="auth-mark" aria-hidden="true">&#128273;</div>
+    <p class="eyebrow">Password recovery</p>
+    <h1>Find your hint</h1>
+
+    {% if hint %}
+        <div class="password-hint">
+            <span>Your password hint</span>
+            <strong>{{ hint }}</strong>
+        </div>
+
+        <form method="post" class="task-form">
+            {% csrf_token %}
+            <input type="hidden" name="step" value="reset">
+            <input type="hidden" name="username" value="{{ username }}">
+            <div class="form-group">
+                <label for="new-password">New password</label>
+                <input id="new-password" name="new_password" type="password" minlength="8" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm-password">Confirm new password</label>
+                <input id="confirm-password" name="confirm_password" type="password" minlength="8" required>
+            </div>
+            <button type="submit" class="button button-primary auth-submit">Reset password</button>
+        </form>
+    {% else %}
+        <p class="auth-copy">Enter your username to view the hint you saved.</p>
+        <form method="post" class="task-form">
+            {% csrf_token %}
+            <input type="hidden" name="step" value="find">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" value="{{ username }}" required autocomplete="username">
+            </div>
+            <button type="submit" class="button button-primary auth-submit">Show my hint</button>
+        </form>
+    {% endif %}
+
+    <div class="auth-links">
+        <a href="{% url 'tasks:login' %}">Back to sign in</a>
+    </div>
+</article>
+{% endblock %}

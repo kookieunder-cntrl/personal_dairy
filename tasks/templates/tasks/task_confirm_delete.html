@@ -1,0 +1,25 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Delete {{ task.title }} | Taskflow{% endblock %}
+
+{% block content %}
+<article class="delete-card">
+    <div class="delete-icon" aria-hidden="true">
+        <span>&#128465;</span>
+    </div>
+    <p class="eyebrow">Please confirm</p>
+    <h1>Delete this task?</h1>
+    <p class="delete-message">
+        <strong>{{ task.title }}</strong> will be permanently removed.
+    </p>
+
+    <form method="post" class="delete-actions">
+        {% csrf_token %}
+        <a class="button button-secondary" href="{% url 'tasks:todo-list' %}">Cancel</a>
+        <button class="button button-danger delete-confirm" type="submit">
+            <span aria-hidden="true">&#128465;</span>
+            Delete task
+        </button>
+    </form>
+</article>
+{% endblock %}

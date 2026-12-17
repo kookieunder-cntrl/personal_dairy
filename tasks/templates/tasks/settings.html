@@ -1,0 +1,51 @@
+{% extends "tasks/base.html" %}
+{% block title %}Settings | Mochi Diary{% endblock %}
+{% block content %}
+<header class="page-heading"><div><span class="eyebrow">MAKE THIS LITTLE SPACE YOURS</span><h1>Settings & personalization</h1><p>A few small ways to make your corner feel like home.</p></div></header>
+<div class="settings-layout">
+    <section>
+        <article class="soft-card panel-pad settings-section">
+            <h2>Your little space</h2>
+            <p>Choose the name and colors that make Mochi Diary feel like you.</p>
+            <form method="post" class="task-form">
+                {% csrf_token %}<input type="hidden" name="action" value="profile">
+                {% for field in profile_form %}
+                <div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+                {% endfor %}
+                <button class="button button-primary" type="submit">Save my little space</button>
+            </form>
+        </article>
+        <article class="soft-card panel-pad settings-section">
+            <h2>Change password</h2>
+            <p>Keep your account private with a password only you know.</p>
+            <form method="post" class="task-form">
+                {% csrf_token %}<input type="hidden" name="action" value="password">
+                {% for field in password_form %}
+                <div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<span class="help-text">{{ field.help_text|safe }}</span>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+                {% endfor %}
+                <button class="button button-secondary" type="submit">Update password</button>
+            </form>
+        </article>
+    </section>
+    <section>
+        <article class="soft-card panel-pad settings-section">
+            <h2>Back up your memories</h2>
+            <p>Download a portable JSON copy of your diary, moods, tasks, gratitude, and memory descriptions. Photos are kept in your app and aren't included in the backup.</p>
+            <form method="post" class="settings-actions">{% csrf_token %}<input type="hidden" name="action" value="export"><button class="button button-secondary" type="submit">↓ Export my data</button></form>
+            <form method="post" enctype="multipart/form-data" class="task-form">
+                {% csrf_token %}<input type="hidden" name="action" value="import">
+                <div class="form-group"><label for="backup-file">Restore a Mochi Diary backup</label><input id="backup-file" class="file-input" type="file" name="backup" accept="application/json,.json" required><span class="help-text">Import adds records to your current account. Existing records stay as they are.</span></div>
+                <button class="button button-primary" type="submit" onclick="return confirm('Import this backup into your personal diary?')">Import backup</button>
+            </form>
+        </article>
+        <article class="soft-card panel-pad settings-section danger-zone">
+            <h2>A fresh beginning</h2>
+            <p>Clear all diary entries, moods, tasks, gratitude notes, and memories from your account. This cannot be undone.</p>
+            <form method="post" onsubmit="return confirm('This permanently deletes your personal diary data. Continue?')">
+                {% csrf_token %}<input type="hidden" name="action" value="clear"><input type="hidden" name="confirm_clear" value="yes">
+                <button class="button button-danger" type="submit">Clear my personal data</button>
+            </form>
+        </article>
+    </section>
+</div>
+{% endblock %}

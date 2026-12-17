@@ -1,0 +1,107 @@
+{% extends "tasks/base.html" %}
+{% block title %}My Diary | Mochi Diary{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div><span class="eyebrow">A PRIVATE PLACE FOR YOUR THOUGHTS</span><h1>Dear Diary...</h1><p>Write it all down, just for you.</p></div>
+    <a class="button button-primary" href="{% url 'tasks:diary' %}">＋ New page</a>
+</header>
+<section class="diary-page">
+    <aside class="diary-sidebar">
+        <div class="diary-sidebar-heading"><div><p class="eyebrow">YOUR PAGES</p><h1>My diary</h1></div><a class="diary-new" href="{% url 'tasks:diary' %}" aria-label="New diary page">+</a></div>
+        <form class="diary-filter-form" method="get">
+            <input name="q" value="{{ query }}" type="search" placeholder="Search pages...">
+            <select name="mood" aria-label="Filter by mood"><option value="">All moods</option>{% for value,label in mood_choices %}{% if value %}<option value="{{ value }}" {% if mood_filter == value %}selected{% endif %}>{{ label|title }}</option>{% endif %}{% endfor %}</select>
+            <input name="tag" value="{{ tag_filter }}" placeholder="Filter by tag">
+            <button type="submit">Find a page</button>
+        </form>
+        <div class="diary-entries">
+            {% for item in entries %}
+            <a class="diary-entry-link {% if entry.pk == item.pk %}active{% endif %}" href="{% url 'tasks:diary' %}?entry={{ item.pk }}">
+                <strong>{{ item.title|default:"Untitled page" }}</strong>
+                <span>{{ item.entry_date|date:"M j, Y" }}{% if item.mood %} · {{ item.mood|title }}{% endif %}</span>
+                {% if item.tags %}<span>{{ item.tags }}</span>{% endif %}
+            </a>
+            {% empty %}<p class="diary-empty muted" style="font-size:11px">No pages found. Start with one small thought.</p>{% endfor %}
+        </div>
+    </aside>
+
+    <form method="post" enctype="multipart/form-data" class="diary-editor mochi-form" id="diary-form">
+        {% csrf_token %}
+        {% if entry %}<input type="hidden" name="entry_id" value="{{ entry.pk }}">{% endif %}
+        <div class="section-heading"><div><span class="eyebrow">{% if entry %}A PAGE FROM YOUR STORY{% else %}A FRESH PAGE{% endif %}</span><h2 style="margin:5px 0">Let it flow ♡</h2></div><span class="draft-status muted" id="draft-status" style="font-size:10px">Your words stay private.</span></div>
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-group"><label for="{{ form.title.id_for_label }}">Page title</label>{{ form.title }}{{ form.title.errors }}</div>
+        <div class="diary-meta-grid">
+            <div class="form-group"><label for="{{ form.entry_date.id_for_label }}">Date</label>{{ form.entry_date }}{{ form.entry_date.errors }}</div>
+            <div class="form-group"><label for="{{ form.mood.id_for_label }}">Mood</label>{{ form.mood }}{{ form.mood.errors }}</div>
+            <div class="form-group"><label for="{{ form.tags.id_for_label }}">Tags</label>{{ form.tags }}<span class="help-text">Separate your little labels with commas.</span>{{ form.tags.errors }}</div>
+            <div class="form-group"><label for="{{ form.photo.id_for_label }}">Add a photo</label>{{ form.photo }}<span class="help-text">PNG, JPEG, GIF, or WebP · up to 5 MB</span>{{ form.photo.errors }}</div>
+        </div>
+        {% if entry.photo %}<img class="diary-photo" src="{% url 'tasks:private-photo' 'entry' entry.pk %}" alt="Photo attached to {{ entry.title }}">{% endif %}
+        <div class="form-group"><label for="{{ form.body.id_for_label }}">Your words</label>{{ form.body }}{{ form.body.errors }}</div>
+        <div class="diary-prompts" aria-label="Writing prompts">
+            <button class="prompt-chip" type="button">What made me smile today?</button>
+            <button class="prompt-chip" type="button">What is on my mind?</button>
+            <button class="prompt-chip" type="button">What am I grateful for?</button>
+            <button class="prompt-chip" type="button">What do I wish I could say?</button>
+            <button class="prompt-chip" type="button">What do I want to remember forever?</button>
+            <button class="prompt-chip" type="button">What did I learn today?</button>
+        </div>
+        <div class="form-group"><label for="{{ form.journal_prompt.id_for_label }}">A prompt to keep nearby</label>{{ form.journal_prompt }}{{ form.journal_prompt.errors }}</div>
+        <div class="form-group"><label for="{{ form.journal_note.id_for_label }}">A note for later</label>{{ form.journal_note }}{{ form.journal_note.errors }}</div>
+        <div class="form-actions">
+            {% if entry %}<button type="button" class="button button-danger" id="delete-entry">Delete page</button>{% endif %}
+            <button type="submit" class="button button-primary">Save this page ♡</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    const form = document.getElementById('diary-form');
+    const titleField = form.querySelector('[name="title"]');
+    const bodyField = form.querySelector('[name="body"]');
+    const promptField = form.querySelector('[name="journal_prompt"]');
+    const noteField = form.querySelector('[name="journal_note"]');
+    const draftStatus = document.getElementById('draft-status');
+    const entryId = form.querySelector('[name="entry_id"]')?.value || 'new';
+    const draftKey = `mochi-diary-draft-${entryId}`;
+    const draftFields = [titleField, bodyField, promptField, noteField];
+    try {
+        const draft = JSON.parse(localStorage.getItem(draftKey) || 'null');
+        if (draft && !titleField.value && !bodyField.value) {
+            titleField.value = draft.title || '';
+            bodyField.value = draft.body || '';
+            promptField.value = draft.prompt || '';
+            noteField.value = draft.note || '';
+            draftStatus.textContent = 'Unsaved draft restored from this browser.';
+        }
+    } catch (error) {
+        localStorage.removeItem(draftKey);
+    }
+    let draftTimer;
+    draftFields.forEach(field => field.addEventListener('input', () => {
+        window.clearTimeout(draftTimer);
+        draftStatus.textContent = 'Saving a private browser draft…';
+        draftTimer = window.setTimeout(() => {
+            localStorage.setItem(draftKey, JSON.stringify({
+                title: titleField.value, body: bodyField.value, prompt: promptField.value, note: noteField.value
+            }));
+            draftStatus.textContent = 'Private draft saved on this device.';
+        }, 400);
+    }));
+    form.addEventListener('submit', () => localStorage.removeItem(draftKey));
+    document.querySelectorAll('.prompt-chip').forEach(button => button.addEventListener('click', () => {
+        promptField.value = button.textContent;
+        promptField.dispatchEvent(new Event('input', {bubbles:true}));
+        bodyField.focus();
+    }));
+    const deleteButton = document.getElementById('delete-entry');
+    if (deleteButton) deleteButton.addEventListener('click', () => {
+        if (!window.confirm('Delete this diary page permanently?')) return;
+        const action = document.createElement('input');
+        action.type = 'hidden'; action.name = 'action'; action.value = 'delete';
+        form.appendChild(action); form.submit();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}{{ task.title }} | Taskflow{% endblock %}
+
+{% block content %}
+<article class="detail-card status-{{ task.status }}">
+    <a class="back-link" href="{% url 'tasks:todo-list' %}">
+        <span aria-hidden="true">&#8592;</span> Back to tasks
+    </a>
+
+    <div class="detail-heading">
+        <div>
+            <p class="eyebrow">Task details</p>
+            <h1>{{ task.title }}</h1>
+        </div>
+        <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+    </div>
+
+    <div class="detail-body">
+        <div class="detail-section">
+            <span class="detail-label">Description</span>
+            {% if task.description %}
+                <p>{{ task.description|linebreaksbr }}</p>
+            {% else %}
+                <p class="muted">No description added.</p>
+            {% endif %}
+        </div>
+
+        <dl class="detail-grid">
+            <div>
+                <dt>Status</dt>
+                <dd><span class="status-label">{{ task.get_status_display }}</span></dd>
+            </div>
+            <div>
+                <dt>Due date</dt>
+                <dd>{{ task.due_date|date:"F j, Y"|default:"No due date" }}</dd>
+            </div>
+            <div>
+                <dt>Created</dt>
+                <dd>{{ task.created_at|date:"M j, Y" }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="detail-actions">
+        <a class="button button-secondary" href="{% url 'tasks:todo-list' %}">Cancel</a>
+        <a class="button button-danger" href="{% url 'tasks:task-delete' task.pk %}">Delete</a>
+        <a class="button button-primary" href="{% url 'tasks:task-update' task.pk %}">Update task</a>
+    </div>
+</article>
+{% endblock %}

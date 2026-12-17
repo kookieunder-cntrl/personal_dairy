@@ -1,0 +1,438 @@
+{% extends "tasks/base.html" %}
+
+{% block body_class %}focus-room-page{% endblock %}
+
+{% block title %}Focus Room | Taskflow{% endblock %}
+
+{% block content %}
+<section class="focus-room" id="focus-room">
+    <div class="focus-controls">
+        <div>
+            <p class="eyebrow">Focus room</p>
+            <h1>Study together</h1>
+        </div>
+
+        <div class="focus-settings">
+            <label for="focus-duration">Duration</label>
+            <select id="focus-duration">
+                <option value="25">25 minutes</option>
+                <option value="45">45 minutes</option>
+                <option value="60">1 hour</option>
+                <option value="90">1 hour 30 minutes</option>
+                <option value="120">2 hours</option>
+                <option value="custom">Custom</option>
+            </select>
+            <div class="custom-duration" id="custom-duration" hidden>
+                <label for="custom-hours">Hours</label>
+                <input id="custom-hours" type="number" min="0" max="12" value="0">
+                <label for="custom-minutes">Minutes</label>
+                <input id="custom-minutes" type="number" min="1" max="59" value="30">
+            </div>
+        </div>
+    </div>
+
+    <div class="focus-stage" id="focus-stage">
+        <aside class="music-corner" aria-label="Music corner">
+            <div class="music-heading">
+                <span class="music-note" aria-hidden="true">&#9835;</span>
+                <div>
+                    <p class="eyebrow">Music corner</p>
+                    <h2>Set your sound</h2>
+                </div>
+            </div>
+
+            <div class="music-modes" role="group" aria-label="Music choice">
+                <button type="button" class="music-mode active" data-mode="none">
+                    <span aria-hidden="true">&#9200;</span>
+                    No music
+                </button>
+                <button type="button" class="music-mode" data-mode="lofi">
+                    <span aria-hidden="true">&#127925;</span>
+                    Lo-fi beats
+                </button>
+                <button type="button" class="music-mode" data-mode="deep">
+                    <span aria-hidden="true">&#127754;</span>
+                    Deep focus
+                </button>
+                <button type="button" class="music-mode" data-mode="royalty">
+                    <span aria-hidden="true">&#169;</span>
+                    Royalty-free
+                </button>
+            </div>
+
+            <div class="music-status" id="music-status">Studying in quiet mode</div>
+        </aside>
+
+        <div class="library-shelves" aria-hidden="true">
+            <div class="library-shelf shelf-one"></div>
+            <div class="library-shelf shelf-two"></div>
+            <div class="library-shelf shelf-three"></div>
+        </div>
+
+        <div class="library-lamp" aria-hidden="true"><span></span></div>
+        <div class="library-window" aria-hidden="true"><span></span></div>
+
+        <div class="cat-study" id="study-cat" aria-label="A large orange cat studying">
+            <span class="cat-tail"></span>
+            <div class="study-cat-body">
+                <span class="cat-headphones" aria-hidden="true">
+                    <span class="headphone-band"></span>
+                    <span class="headphone-pad headphone-left"></span>
+                    <span class="headphone-pad headphone-right"></span>
+                </span>
+                <span class="study-ear ear-left"></span>
+                <span class="study-ear ear-right"></span>
+                <div class="study-head">
+                    <span class="gold-glasses glasses-left"></span>
+                    <span class="gold-glasses glasses-right"></span>
+                    <span class="glasses-bridge"></span>
+                    <span class="cat-whiskers whiskers-left"></span>
+                    <span class="cat-whiskers whiskers-right"></span>
+                    <span class="study-nose"></span>
+                </div>
+                <span class="red-scarf"></span>
+                <span class="red-scarf-tail"></span>
+                <span class="study-paw paw-left"></span>
+                <span class="study-paw paw-right"></span>
+            </div>
+        </div>
+
+        <div class="study-desk" aria-hidden="true">
+            <div class="open-book">
+                <span class="book-page left-page"></span>
+                <span class="book-page right-page"></span>
+            </div>
+            <span class="pencil"></span>
+            <span class="study-notes"></span>
+            <span class="water-bottle">
+                <i></i>
+            </span>
+            <span class="table-headphones" id="table-headphones" aria-hidden="true">
+                <span></span><i></i>
+            </span>
+        </div>
+
+        <div class="shared-bench" aria-hidden="true">
+            <div class="bench-seat"></div>
+            <div class="bench-back"></div>
+        </div>
+
+        <div class="user-seat" aria-hidden="true">
+            <span class="user-head"></span>
+            <span class="user-book"></span>
+        </div>
+
+        <div class="cat-conversation" id="cat-conversation" aria-live="polite">
+            <span class="conversation-speaker">Mochi</span>
+            <p id="cat-line">Shall we study together?</p>
+        </div>
+
+        <div class="timer-panel">
+            <time id="focus-timer" datetime="PT25M">25:00</time>
+            <span class="focus-status" id="focus-status">Ready to focus</span>
+            <div class="timer-actions">
+                <button type="button" class="button button-primary" id="start-focus">Join session</button>
+                <button type="button" class="button button-secondary" id="pause-focus" hidden>Pause</button>
+                <button type="button" class="button button-secondary" id="reset-focus">Reset</button>
+                <button type="button" class="button stop-alarm-button" id="stop-alarm" hidden>Turn alarm off</button>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<script>
+    const durationSelect = document.getElementById('focus-duration');
+    const customDuration = document.getElementById('custom-duration');
+    const customHours = document.getElementById('custom-hours');
+    const customMinutes = document.getElementById('custom-minutes');
+    const timerDisplay = document.getElementById('focus-timer');
+    const statusDisplay = document.getElementById('focus-status');
+    const startButton = document.getElementById('start-focus');
+    const pauseButton = document.getElementById('pause-focus');
+    const resetButton = document.getElementById('reset-focus');
+    const stopAlarmButton = document.getElementById('stop-alarm');
+    const studyCat = document.getElementById('study-cat');
+    const catLine = document.getElementById('cat-line');
+    const musicModes = [...document.querySelectorAll('.music-mode')];
+    const musicStatus = document.getElementById('music-status');
+
+    let remainingSeconds = 25 * 60;
+    let timer = null;
+    let focusEndTime = null;
+    let catActionTimer = null;
+    let conversationTimer = null;
+    let audioContext = null;
+    let ambientNodes = [];
+    let countdownValues = new Set();
+    let alarmInterval = null;
+    let alarmActive = false;
+
+    const conversationLines = [
+        'Let us read one page at a time.',
+        'Good posture, little one.',
+        'One sip of water, then continue.',
+        'Turn the page slowly.',
+        'I wrote down the important part.',
+        'You are doing wonderfully. Keep going.'
+    ];
+
+    function getSelectedDuration() {
+        if (durationSelect.value === 'custom') {
+            return (Number(customHours.value || 0) * 60) + Number(customMinutes.value || 0);
+        }
+        return Number(durationSelect.value);
+    }
+
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateTimer() {
+        timerDisplay.textContent = formatTime(remainingSeconds);
+        timerDisplay.dateTime = `PT${remainingSeconds}S`;
+    }
+
+    function setCatActivity(activity) {
+        studyCat.classList.remove('cat-nod', 'cat-drink', 'cat-page', 'cat-write');
+        void studyCat.offsetWidth;
+        if (activity) studyCat.classList.add(activity);
+    }
+
+    function startCatActivities() {
+        const activities = ['cat-nod', 'cat-drink', 'cat-page', 'cat-write'];
+        let index = 0;
+        setCatActivity(activities[index]);
+        catActionTimer = setInterval(() => {
+            index = (index + 1) % activities.length;
+            setCatActivity(activities[index]);
+        }, 7000);
+
+        let lineIndex = 0;
+        catLine.textContent = conversationLines[lineIndex];
+        conversationTimer = setInterval(() => {
+            lineIndex = (lineIndex + 1) % conversationLines.length;
+            catLine.textContent = conversationLines[lineIndex];
+        }, 9000);
+    }
+
+    function stopCatActivities() {
+        clearInterval(catActionTimer);
+        clearInterval(conversationTimer);
+        setCatActivity('');
+    }
+
+    function getAudioContext() {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') audioContext.resume();
+        return audioContext;
+    }
+
+    function playTone(frequency, duration = 0.12, volume = 0.12, type = 'sine') {
+        const context = getAudioContext();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(volume, context.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + duration);
+    }
+
+    function playCountdown(count) {
+        playTone(count === 1 ? 660 : 520, 0.16, 0.15, 'triangle');
+    }
+
+    function playAlarm() {
+        alarmActive = true;
+        stopAlarmButton.hidden = false;
+        statusDisplay.textContent = 'Session complete — alarm active';
+        document.querySelector('.timer-panel')?.classList.add('alarm-active');
+
+        const alarmPattern = () => {
+            [660, 840, 660, 840].forEach((frequency, index) => {
+                setTimeout(() => playTone(frequency, 0.42, 1.0, 'triangle'), index * 420);
+            });
+        };
+
+        alarmPattern();
+        alarmInterval = setInterval(alarmPattern, 2600);
+    }
+
+    function stopAlarm() {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+        alarmActive = false;
+        stopAlarmButton.hidden = true;
+        document.querySelector('.timer-panel')?.classList.remove('alarm-active');
+    }
+
+    function stopAmbientMusic() {
+        ambientNodes.forEach(node => {
+            try { node.stop?.(); } catch (_) {}
+            try { node.disconnect?.(); } catch (_) {}
+        });
+        ambientNodes = [];
+    }
+
+    function playAmbientMusic(mode) {
+        stopAmbientMusic();
+        if (mode === 'none') return;
+
+        const context = getAudioContext();
+        const master = context.createGain();
+        master.gain.value = mode === 'lofi' ? 0.035 : mode === 'deep' ? 0.025 : 0.03;
+        master.connect(context.destination);
+        ambientNodes.push(master);
+
+        const notes = mode === 'lofi'
+            ? [261.63, 311.13, 392.00, 349.23]
+            : mode === 'deep'
+                ? [174.61, 220.00, 261.63, 196.00]
+                : [196.00, 246.94, 293.66, 329.63];
+
+        let noteIndex = 0;
+        const playChime = () => {
+            if (!ambientNodes.includes(master)) return;
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+            oscillator.type = mode === 'lofi' ? 'triangle' : 'sine';
+            oscillator.frequency.value = notes[noteIndex % notes.length];
+            gain.gain.setValueAtTime(0.001, context.currentTime);
+            gain.gain.linearRampToValueAtTime(0.22, context.currentTime + 0.8);
+            gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 4);
+            oscillator.connect(gain);
+            gain.connect(master);
+            oscillator.start();
+            oscillator.stop(context.currentTime + 4.2);
+            noteIndex++;
+        };
+
+        playChime();
+        const musicInterval = setInterval(playChime, mode === 'lofi' ? 3200 : 4200);
+        master.musicInterval = musicInterval;
+        ambientNodes.push({
+            stop: () => clearInterval(musicInterval),
+            disconnect: () => master.disconnect()
+        });
+    }
+
+    function completeFocus() {
+        clearInterval(timer);
+        stopCatActivities();
+        stopAmbientMusic();
+        remainingSeconds = 0;
+        updateTimer();
+        playAlarm();
+        studyCat.classList.remove('headphones-on');
+        studyCat.classList.add('cat-celebrate');
+        catLine.textContent = 'Yeah! We did it. Let us do this again!';
+        startButton.hidden = false;
+        startButton.textContent = 'Start again';
+        pauseButton.hidden = true;
+    }
+
+    function startFocus() {
+        clearInterval(timer);
+        stopAlarm();
+        countdownValues = new Set();
+        startButton.hidden = true;
+        pauseButton.hidden = false;
+        statusDisplay.textContent = 'Focusing';
+        studyCat.classList.remove('cat-celebrate');
+        startCatActivities();
+        focusEndTime = Date.now() + remainingSeconds * 1000;
+
+        timer = setInterval(() => {
+            remainingSeconds = Math.max(0, Math.ceil((focusEndTime - Date.now()) / 1000));
+            updateTimer();
+
+            if (remainingSeconds <= 3 && remainingSeconds > 0 && !countdownValues.has(remainingSeconds)) {
+                countdownValues.add(remainingSeconds);
+                playCountdown(remainingSeconds);
+                timerDisplay.classList.remove('countdown-pop');
+                void timerDisplay.offsetWidth;
+                timerDisplay.classList.add('countdown-pop');
+            }
+
+            if (remainingSeconds <= 0) {
+                completeFocus();
+            }
+        }, 200);
+    }
+
+    function pauseFocus() {
+        clearInterval(timer);
+        remainingSeconds = Math.max(0, Math.ceil((focusEndTime - Date.now()) / 1000));
+        updateTimer();
+        stopCatActivities();
+        statusDisplay.textContent = 'Paused';
+        startButton.hidden = false;
+        startButton.textContent = 'Continue';
+        pauseButton.hidden = true;
+    }
+
+    function resetFocus() {
+        clearInterval(timer);
+        stopAlarm();
+        stopCatActivities();
+        const selectedMinutes = getSelectedDuration();
+        remainingSeconds = Math.max(1, selectedMinutes) * 60;
+        updateTimer();
+        statusDisplay.textContent = 'Ready to focus';
+        startButton.hidden = false;
+        startButton.textContent = 'Join session';
+        pauseButton.hidden = true;
+    }
+
+    function setMusicMode(button) {
+        musicModes.forEach(mode => mode.classList.remove('active'));
+        button.classList.add('active');
+
+        const mode = button.dataset.mode;
+        if (mode === 'none') {
+            studyCat.classList.remove('headphones-on');
+            musicStatus.textContent = 'Studying in quiet mode';
+            catLine.textContent = 'No music? Quiet is good too.';
+            stopAmbientMusic();
+            return;
+        }
+
+        studyCat.classList.add('headphones-on');
+        musicStatus.textContent = `Playing ${button.textContent.trim().toLowerCase()}`;
+        catLine.textContent = 'Headphones on. Let us settle into the flow.';
+        playAmbientMusic(mode);
+    }
+
+    musicModes.forEach(button => {
+        button.addEventListener('click', () => setMusicMode(button));
+    });
+
+    durationSelect.addEventListener('change', resetFocus);
+    durationSelect.addEventListener('change', () => {
+        customDuration.hidden = durationSelect.value !== 'custom';
+        if (durationSelect.value === 'custom') {
+            customHours.focus();
+        }
+    });
+    customHours.addEventListener('change', resetFocus);
+    customMinutes.addEventListener('change', resetFocus);
+    startButton.addEventListener('click', startFocus);
+    pauseButton.addEventListener('click', pauseFocus);
+    resetButton.addEventListener('click', resetFocus);
+    stopAlarmButton.addEventListener('click', () => {
+        stopAlarm();
+        statusDisplay.textContent = 'Alarm turned off';
+        catLine.textContent = 'We did it. Rest and begin again when ready.';
+    });
+
+    updateTimer();
+</script>
+{% endblock %}

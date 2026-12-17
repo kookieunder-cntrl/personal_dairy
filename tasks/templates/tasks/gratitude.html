@@ -1,0 +1,38 @@
+{% extends "tasks/base.html" %}
+{% block title %}Gratitude Corner | Mochi Diary{% endblock %}
+{% block content %}
+<header class="page-heading"><div><span class="eyebrow">A GENTLE PAUSE TO NOTICE THE GOOD</span><h1>A Little Love for Myself ♡</h1><p>You deserve the same tenderness you give to everyone else.</p></div></header>
+<div class="gratitude-layout">
+    <section class="soft-card panel-pad">
+        <div class="gratitude-banner"><span class="eyebrow">TODAY'S LITTLE AFFIRMATION</span><p>“{{ affirmation }}”</p></div>
+        <form method="post" class="mochi-form">
+            {% csrf_token %}
+            {% if entry %}<input type="hidden" name="entry_id" value="{{ entry.pk }}">{% endif %}
+            {% for field in form %}
+                {% if field.name != 'self_care' %}
+                <div class="form-group"><label for="{{ field.id_for_label }}">{% if field.name == 'grateful_1' %}One thing I'm grateful for{% elif field.name == 'grateful_2' %}Another little joy{% elif field.name == 'grateful_3' %}One more thing to treasure{% else %}{{ field.label }}{% endif %}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+                {% endif %}
+            {% endfor %}
+            <div class="form-group"><span class="field-label">A little self-care checklist</span><ul class="checklist">{% for choice in form.self_care %}<li><label>{{ choice.tag }} {{ choice.choice_label }}</label></li>{% endfor %}</ul></div>
+            <button type="submit" class="button button-primary">Save today's little love ♡</button>
+        </form>
+    </section>
+    <section class="soft-card panel-pad">
+        <div class="section-heading"><h2>Grateful for...</h2><span class="quote-mark">✿</span></div>
+        {% if gratitude_entries %}
+            {% for item in gratitude_entries %}
+            <article style="padding:13px 0;border-top:1px solid #f1eaf4">
+                <div class="section-heading" style="margin-bottom:7px"><strong style="font-size:11px;color:#81728e">{{ item.entry_date|date:"l, M j" }}</strong><a href="{% url 'tasks:gratitude' %}?edit={{ item.pk }}">Edit</a></div>
+                <ul class="gratitude-list">
+                    {% if item.grateful_1 %}<li>♡ {{ item.grateful_1 }}</li>{% endif %}
+                    {% if item.grateful_2 %}<li>♡ {{ item.grateful_2 }}</li>{% endif %}
+                    {% if item.grateful_3 %}<li>♡ {{ item.grateful_3 }}</li>{% endif %}
+                </ul>
+                {% if item.note %}<p class="muted" style="font-size:11px">{{ item.note|linebreaksbr }}</p>{% endif %}
+                {% if item.self_care %}<div class="tag-list">{% for care in item.self_care %}<span class="tag-pill">{{ care|title|cut:"_" }}</span>{% endfor %}</div>{% endif %}
+            </article>
+            {% endfor %}
+        {% else %}<div class="empty-state"><div class="empty-icon">♡</div><h2>Start with one small thing</h2><p>It doesn't have to be big to matter.</p></div>{% endif %}
+    </section>
+</div>
+{% endblock %}

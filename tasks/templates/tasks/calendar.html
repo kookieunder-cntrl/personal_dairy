@@ -1,0 +1,31 @@
+{% extends "tasks/base.html" %}
+{% block title %}Calendar | Mochi Diary{% endblock %}
+{% block content %}
+<header class="page-heading"><div><span class="eyebrow">YOUR DAYS, GENTLY COLLECTED</span><h1>Memory calendar</h1><p>Every day holds a little story worth keeping.</p></div><a class="button button-secondary" href="{% url 'tasks:diary' %}">Open diary</a></header>
+<section class="soft-card calendar-card">
+    <div class="calendar-head">
+        <h1 class="serif-heading">{{ selected_month|date:"F Y" }}</h1>
+        <div class="calendar-controls">
+            <a href="?year={{ previous_month|date:'Y' }}&month={{ previous_month|date:'n' }}" aria-label="Previous month">←</a>
+            <a href="?year={{ next_month|date:'Y' }}&month={{ next_month|date:'n' }}" aria-label="Next month">→</a>
+        </div>
+    </div>
+    <div class="calendar-weekdays">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+    </div>
+    {% for week in calendar_weeks %}
+    <div class="calendar-week">
+        {% for day in week %}
+        <div class="calendar-day {% if not day.in_month %}outside{% endif %} {% if day.is_today %}today{% endif %}">
+            <a href="{% url 'tasks:diary' %}?date={{ day.date|date:'Y-m-d' }}" aria-label="View memories from {{ day.date|date:'F j, Y' }}"><span class="calendar-day-num">{{ day.date.day }}</span></a>
+            <div class="calendar-day-markers" aria-label="{% if day.has_entry %}Diary entry{% endif %}{% if day.has_mood %} Mood recorded{% endif %}">
+                {% if day.has_entry %}<span class="calendar-marker" title="Diary entry"></span>{% endif %}
+                {% if day.has_mood %}<span class="calendar-marker mood" title="Mood recorded"></span>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    <div class="calendar-legend"><span><i class="calendar-marker"></i> Diary page</span><span><i class="calendar-marker mood"></i> Mood check-in</span></div>
+</section>
+{% endblock %}

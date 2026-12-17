@@ -1,0 +1,45 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}{% if object %}Update {{ object.title }}{% else %}Create task{% endif %} | Taskflow{% endblock %}
+
+{% block content %}
+<article class="form-card">
+    <a class="back-link" href="{% url 'tasks:todo-list' %}">
+        <span aria-hidden="true">&#8592;</span> Back to tasks
+    </a>
+
+    <div class="form-heading">
+        <p class="eyebrow">{% if object %}Edit task{% else %}New task{% endif %}</p>
+        <h1>{% if object %}Update task{% else %}Create a task{% endif %}</h1>
+    </div>
+
+    <form method="post" class="task-form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <span class="help-text">{{ field.help_text }}</span>
+                {% endif %}
+                {% for error in field.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <a class="button button-secondary" href="{% url 'tasks:todo-list' %}">Cancel</a>
+            <button class="button button-primary save-button" type="submit">
+                <span class="save-icon" aria-hidden="true">&#10003;</span>
+                {% if object %}Save changes{% else %}Create task{% endif %}
+            </button>
+        </div>
+    </form>
+</article>
+{% endblock %}

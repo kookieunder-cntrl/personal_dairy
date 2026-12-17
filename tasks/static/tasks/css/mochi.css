@@ -1,0 +1,386 @@
+:root {
+    --mochi-cream: #fff9f5;
+    --mochi-card: rgba(255, 255, 255, .88);
+    --mochi-lilac: #e8ddfb;
+    --mochi-pink: #f6d8e8;
+    --mochi-purple: #514366;
+    --mochi-muted: #887e95;
+    --mochi-line: #eee5f2;
+    --mochi-shadow: 0 14px 38px rgba(112, 82, 137, .10);
+    --mochi-accent: var(--user-accent, #c8b6f0);
+}
+
+.mochi-app {
+    min-height: 100vh;
+    color: var(--mochi-purple);
+    background:
+        radial-gradient(ellipse at 86% 0%, rgba(246, 216, 232, .36), transparent 34rem),
+        radial-gradient(ellipse at 48% 90%, rgba(232, 221, 251, .40), transparent 38rem),
+        var(--mochi-cream);
+    font-family: "DM Sans", sans-serif;
+}
+
+.mochi-app .ambient, .mochi-app .garden { display: none; }
+.mochi-app .app-layout { min-height: 100vh; display: flex; }
+.mochi-app .sidebar {
+    z-index: 20;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 252px;
+    display: flex;
+    flex-direction: column;
+    padding: 27px 18px 17px;
+    background: rgba(255, 255, 255, .75);
+    border-right: 1px solid rgba(220, 207, 231, .7);
+    backdrop-filter: blur(20px);
+    transition: width .22s ease, transform .25s ease;
+}
+.mochi-app .brand { display: flex; gap: 11px; align-items: center; padding: 0 8px; color: var(--mochi-purple); text-decoration: none; }
+.mochi-app .brand-mark {
+    width: 42px; height: 42px; display: grid; place-items: center; border-radius: 15px;
+    color: white; font-size: 23px; background: linear-gradient(145deg, #c8b6f0, #eabbd6);
+    box-shadow: 0 7px 16px rgba(176, 142, 204, .25);
+}
+.mochi-app .brand-copy { display: grid; gap: 3px; }
+.mochi-app .brand-copy strong { font: 800 13px "Manrope", sans-serif; letter-spacing: .07em; }
+.mochi-app .brand-copy small { color: var(--mochi-muted); font: 700 8px "DM Sans", sans-serif; letter-spacing: .13em; }
+.mochi-app .nav-caption { margin: 37px 9px 12px; color: #a79bae; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+.mochi-app .side-nav { display: grid; gap: 5px; }
+.mochi-app .side-nav a {
+    min-height: 43px; display: flex; align-items: center; gap: 12px; padding: 0 12px;
+    border-radius: 13px; color: #786c88; text-decoration: none; font-size: 13px; font-weight: 600;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.mochi-app .side-nav a span { width: 20px; color: #ab91c8; font-size: 19px; text-align: center; }
+.mochi-app .side-nav a:hover { color: #59476c; background: #f8f2fb; transform: translateX(2px); }
+.mochi-app .side-nav a.active { color: #604d78; background: linear-gradient(105deg, #eee5fb, #faedf5); font-weight: 800; }
+.mochi-app .side-nav a.active span { color: #9676be; }
+.mochi-app .sidebar-note { position: relative; margin: auto 5px 16px; padding: 18px 14px 15px; border: 1px solid #f0e5f4; border-radius: 17px; background: linear-gradient(145deg, #fbf5ff, #fff5f8); }
+.mochi-app .note-sparkle { color: #b69bd1; font-size: 20px; }
+.mochi-app .sidebar-note p { margin: 7px 0 0; color: #85748f; font: 600 12px/1.5 "Manrope", sans-serif; }
+.mochi-app .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 13px 5px 0; border-top: 1px solid var(--mochi-line); }
+.mochi-app .user-avatar { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; color: #8c6bac; background: #f2e7fb; font-size: 19px; }
+.mochi-app .sidebar-user > span:nth-child(2) { min-width: 0; display: grid; gap: 3px; }
+.mochi-app .sidebar-user strong { overflow: hidden; max-width: 145px; color: #5e526e; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.mochi-app .sidebar-user small { color: #a096aa; font-size: 10px; }
+.mochi-app .sidebar-user form { margin-left: auto; }
+.mochi-app .logout-button, .mochi-app .mobile-menu, .mochi-app .icon-round { cursor: pointer; border: 0; color: #78688c; background: #f5eff9; }
+.mochi-app .logout-button { width: 30px; height: 30px; border-radius: 10px; font-size: 17px; }
+.mochi-app .app-main { min-width: 0; width: calc(100% - 252px); min-height: 100vh; margin-left: 252px; display: flex; flex-direction: column; }
+.mochi-app .topbar { height: 82px; max-width: none; margin: 0; padding: 0 clamp(22px, 4vw, 58px); border-bottom: 1px solid rgba(228, 216, 235, .62); background: rgba(255, 249, 253, .48); }
+.mochi-app .topbar-date { display: grid; gap: 5px; }
+.mochi-app .topbar-date .eyebrow { margin: 0; color: #a393b3; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.mochi-app .topbar-date strong { color: #574966; font: 700 13px "Manrope", sans-serif; }
+.mochi-app .date-divider { margin: 0 7px; color: #c8b6d4; }
+.mochi-app .topbar-actions { gap: 10px; }
+.mochi-app .button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 17px; border: 0; border-radius: 13px; font: 700 12px "DM Sans", sans-serif; text-decoration: none; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+.mochi-app .button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(115, 83, 145, .15); }
+.mochi-app .button-primary { color: white; background: linear-gradient(130deg, #a98bcc, #cf9dbb); box-shadow: 0 7px 15px rgba(178, 139, 195, .21); }
+.mochi-app .button-secondary { color: #756184; background: #f2eaf7; }
+.mochi-app .button-danger { color: #9c5370; background: #fae7ee; }
+.mochi-app .topbar-action { min-height: 39px; }
+.mochi-app .icon-round { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px; font-size: 19px; text-decoration: none; }
+.mochi-app .mobile-menu { width: 36px; height: 36px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 11px; }
+.mochi-app.sidebar-collapsed .sidebar { width: 78px; padding-right: 12px; padding-left: 12px; }
+.mochi-app.sidebar-collapsed .app-main { width: calc(100% - 78px); margin-left: 78px; }
+.mochi-app.sidebar-collapsed .brand { justify-content: center; padding: 0; }
+.mochi-app.sidebar-collapsed .brand-copy, .mochi-app.sidebar-collapsed .nav-caption,
+.mochi-app.sidebar-collapsed .sidebar-note, .mochi-app.sidebar-collapsed .sidebar-user > span:nth-child(2) { display: none; }
+.mochi-app.sidebar-collapsed .side-nav a { justify-content: center; padding: 0; font-size: 0; }
+.mochi-app.sidebar-collapsed .side-nav a span { width: auto; font-size: 20px; }
+.mochi-app.sidebar-collapsed .sidebar-user { justify-content: center; padding-right: 0; padding-left: 0; }
+.mochi-app.sidebar-collapsed .sidebar-user form { margin-left: 0; }
+.mochi-app .page-shell { width: 100%; max-width: 1500px; flex: 1; margin: 0 auto; padding: 30px clamp(22px, 4vw, 58px) 25px; }
+.mochi-app .mochi-footer { padding: 8px 20px 19px; color: #a597af; text-align: center; font: 600 11px "Manrope", sans-serif; }
+.mochi-app .mochi-messages { position: fixed; z-index: 50; top: 90px; right: 26px; width: min(390px, calc(100vw - 32px)); margin: 0; }
+.mochi-app .mochi-messages .message { margin-bottom: 8px; padding: 13px 16px; border: 1px solid #eadcf3; border-radius: 14px; color: #5f4d70; background: white; box-shadow: var(--mochi-shadow); }
+.mochi-app .mochi-messages .error { border-color: #f1cdda; }
+
+.mochi-app h1, .mochi-app h2, .mochi-app h3, .mochi-app p { overflow-wrap: anywhere; }
+.mochi-app h1, .mochi-app .serif-heading { color: #514366; font: 700 clamp(25px, 3vw, 35px)/1.18 "Playfair Display", Georgia, serif; }
+.mochi-app h2 { color: #59496a; font: 700 18px "Manrope", sans-serif; }
+.mochi-app .eyebrow { color: #a18cb3; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.mochi-app .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+.mochi-app .page-heading h1 { margin: 7px 0 5px; }
+.mochi-app .page-heading p { margin: 0; color: var(--mochi-muted); font-size: 13px; }
+.mochi-app .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.mochi-app .section-heading h2 { margin: 0; }
+.mochi-app .section-heading a { color: #9879b4; font-size: 12px; font-weight: 700; text-decoration: none; }
+.mochi-app .soft-card { border: 1px solid rgba(237, 226, 242, .88); border-radius: 20px; background: var(--mochi-card); box-shadow: var(--mochi-shadow); }
+.mochi-app .muted, .mochi-app .empty-copy { color: var(--mochi-muted); }
+.mochi-app .empty-state { padding: 35px 20px; text-align: center; }
+.mochi-app .empty-icon { width: 49px; height: 49px; display: grid; place-items: center; margin: 0 auto 11px; border-radius: 17px; color: #9c80bb; background: #f4ebfa; font-size: 24px; }
+.mochi-app .empty-state h2 { margin: 0 0 7px; }
+.mochi-app .empty-state p { margin: 0 0 17px; color: var(--mochi-muted); font-size: 13px; }
+
+.mochi-app .dashboard-welcome { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 18px; margin-bottom: 18px; }
+.mochi-app .welcome-panel { position: relative; min-height: 215px; display: flex; align-items: center; overflow: hidden; padding: 28px 31px; border: 1px solid #eee1f4; border-radius: 23px; background: linear-gradient(112deg, #f8effb 0%, #fff4f8 65%, #fff8f4 100%); box-shadow: var(--mochi-shadow); }
+.mochi-app .welcome-copy { position: relative; z-index: 1; max-width: 75%; }
+.mochi-app .welcome-copy h1 { margin: 6px 0 8px; font-size: clamp(26px, 3vw, 36px); }
+.mochi-app .welcome-copy > p { margin: 0; color: #83758f; font-size: 13px; }
+.mochi-app .welcome-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 19px; }
+.mochi-app .welcome-avatar { position: absolute; right: 23px; bottom: -7px; width: 205px; height: 205px; animation: avatar-float 4s ease-in-out infinite; }
+.mochi-app .avatar-hand { transform-origin: 165px 158px; animation: avatar-wave 2.8s ease-in-out infinite; }
+.mochi-app .avatar-eyelid { transform-origin: center; animation: avatar-blink 4.5s infinite; }
+.mochi-app .speech-card { display: flex; flex-direction: column; justify-content: center; padding: 23px 20px; }
+.mochi-app .speech-card .speech-sparkle { color: #c09ed3; font-size: 19px; }
+.mochi-app .speech-card p { margin: 11px 0 0; color: #665777; font: 600 14px/1.55 "Manrope", sans-serif; }
+.mochi-app .speech-card small { margin-top: 11px; color: #a498ae; font-size: 10px; }
+.mochi-app .dashboard-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; }
+.mochi-app .dashboard-card { min-width: 0; padding: 19px; }
+.mochi-app .quote-card { grid-column: span 2; background: linear-gradient(130deg, #fff, #f9f2fc); }
+.mochi-app .quote-card blockquote { margin: 12px 0 5px; color: #655474; font: 600 16px/1.6 "Playfair Display", Georgia, serif; }
+.mochi-app .quote-mark { color: #c39fcf; font: 30px Georgia, serif; }
+.mochi-app .mood-today-card { background: linear-gradient(145deg, #fbf4ff, #fff6f7); }
+.mochi-app .mood-today { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.mochi-app .mood-emoji { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 15px; background: white; font-size: 22px; }
+.mochi-app .mood-today strong { display: block; color: #665478; font: 700 14px "Manrope", sans-serif; }
+.mochi-app .mood-today small { display: block; margin-top: 4px; color: #9a8da4; font-size: 11px; }
+.mochi-app .progress-track { height: 8px; margin-top: 16px; overflow: hidden; border-radius: 10px; background: #eee7f2; }
+.mochi-app .progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #c8b6f0, #e5b7d1); }
+.mochi-app .progress-note { display: flex; justify-content: space-between; margin-top: 8px; color: #91859d; font-size: 10px; }
+.mochi-app .mini-entry { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #f1eaf4; color: inherit; text-decoration: none; }
+.mochi-app .mini-entry:first-of-type { margin-top: 5px; }
+.mochi-app .mini-entry-icon { width: 35px; height: 35px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 12px; color: #987bb2; background: #f5effa; }
+.mochi-app .mini-entry strong { display: block; color: #635472; font: 700 12px "Manrope", sans-serif; }
+.mochi-app .mini-entry small { display: block; margin-top: 3px; color: #a094aa; font-size: 10px; }
+.mochi-app .mini-task { display: flex; align-items: flex-start; gap: 9px; padding: 9px 0; border-top: 1px solid #f1eaf4; }
+.mochi-app .mini-task form { margin-top: 2px; }
+.mochi-app .task-check { width: 17px; height: 17px; accent-color: #b48cc8; cursor: pointer; }
+.mochi-app .mini-task-title { color: #655674; font-size: 12px; text-decoration: none; }
+.mochi-app .mini-task-title.done { color: #aaa0b2; text-decoration: line-through; }
+.mochi-app .dashboard-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.mochi-app .shortcut-chip { padding: 8px 11px; border: 1px solid #eee4f3; border-radius: 999px; color: #766285; background: white; font-size: 11px; font-weight: 700; text-decoration: none; }
+
+.mochi-app .form-card, .mochi-app .detail-card, .mochi-app .auth-card { max-width: 740px; margin: 20px auto; padding: clamp(20px, 4vw, 35px); border: 1px solid #eee3f2; border-radius: 22px; background: white; box-shadow: var(--mochi-shadow); }
+.mochi-app .form-heading h1, .mochi-app .auth-card h1 { margin: 5px 0 7px; }
+.mochi-app .form-heading .eyebrow { margin-bottom: 0; }
+.mochi-app .task-form, .mochi-app .mochi-form { display: grid; gap: 15px; }
+.mochi-app .form-group { display: grid; gap: 7px; }
+.mochi-app .form-group label, .mochi-app .field-label { color: #665773; font-size: 12px; font-weight: 700; }
+.mochi-app .form-control, .mochi-app .task-form input, .mochi-app .task-form select, .mochi-app .task-form textarea, .mochi-app .diary-editor input, .mochi-app .diary-editor textarea, .mochi-app .diary-editor select, .mochi-app .search-control {
+    width: 100%; min-height: 43px; padding: 11px 13px; border: 1px solid #e8deee; border-radius: 12px; outline: none; color: #5c5069; background: #fffdfd; font: 13px "DM Sans", sans-serif;
+}
+.mochi-app textarea.form-control, .mochi-app .task-form textarea { min-height: 92px; resize: vertical; }
+.mochi-app .form-control:focus, .mochi-app .task-form input:focus, .mochi-app .task-form select:focus, .mochi-app .task-form textarea:focus { border-color: #c9b4dd; box-shadow: 0 0 0 3px rgba(200, 182, 240, .18); }
+.mochi-app .form-actions, .mochi-app .detail-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 8px; }
+.mochi-app .field-error, .mochi-app .errorlist, .mochi-app .form-errors { color: #b74f74; font-size: 11px; }
+.mochi-app .errorlist { margin: 0; padding-left: 18px; }
+.mochi-app .help-text { color: #a197a9; font-size: 10px; }
+.mochi-app .back-link { color: #9177a7; font-size: 12px; font-weight: 700; text-decoration: none; }
+.mochi-app .auth-card { max-width: 430px; text-align: center; }
+.mochi-app .auth-mark { width: 55px; height: 55px; display: grid; place-items: center; margin: 0 auto 12px; border-radius: 18px; color: #9c7eb8; background: #f5effb; font-size: 24px; }
+.mochi-app .auth-copy { margin: 0 0 23px; color: var(--mochi-muted); font-size: 12px; }
+.mochi-app .auth-card .task-form { text-align: left; }
+.mochi-app .auth-submit { width: 100%; }
+.mochi-app .auth-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.mochi-app .auth-links a { color: #9474ac; font-size: 11px; text-decoration: none; }
+.mochi-app .detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 19px; }
+.mochi-app .detail-heading h1 { margin: 4px 0; }
+.mochi-app .detail-body { margin: 20px 0; }
+.mochi-app .detail-label { color: #978ba1; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.mochi-app .detail-section p { color: #6d6277; line-height: 1.65; }
+.mochi-app .detail-grid { display: flex; gap: 32px; padding: 18px 0; border-top: 1px solid #eee8f2; }
+.mochi-app .detail-grid dt { color: #9a8ea3; font-size: 10px; }
+.mochi-app .detail-grid dd { margin: 5px 0 0; color: #62546f; font-size: 12px; }
+.mochi-app .priority { padding: 5px 9px; border-radius: 999px; background: #f3edf7; color: #847195; font-size: 10px; font-weight: 700; }
+
+.mochi-app .diary-page { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 17px; align-items: start; }
+.mochi-app .diary-sidebar, .mochi-app .diary-editor { min-width: 0; border: 1px solid #eee3f2; border-radius: 19px; background: white; box-shadow: var(--mochi-shadow); }
+.mochi-app .diary-sidebar { position: sticky; top: 20px; padding: 17px; }
+.mochi-app .diary-sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.mochi-app .diary-sidebar-heading .eyebrow { margin: 0; }
+.mochi-app .diary-sidebar-heading h1 { margin: 4px 0; font-size: 23px; }
+.mochi-app .diary-new { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: white; background: #b99acb; font-size: 22px; text-decoration: none; }
+.mochi-app .diary-filter-form { display: grid; gap: 7px; margin: 14px 0; }
+.mochi-app .diary-filter-form input, .mochi-app .diary-filter-form select { min-width: 0; width: 100%; padding: 9px 10px; border: 1px solid #eee5f2; border-radius: 10px; color: #6a5a78; background: #fff; font-size: 11px; }
+.mochi-app .diary-filter-form button { padding: 8px; border: 0; border-radius: 10px; color: #766189; background: #f4edf8; font-size: 11px; font-weight: 700; cursor: pointer; }
+.mochi-app .diary-entries { max-height: 48vh; overflow-y: auto; }
+.mochi-app .diary-entry-link { display: block; padding: 11px 9px; border-top: 1px solid #f2edf4; color: inherit; text-decoration: none; }
+.mochi-app .diary-entry-link.active { border-radius: 10px; background: #f8f2fb; }
+.mochi-app .diary-entry-link strong { display: block; overflow: hidden; color: #665775; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.mochi-app .diary-entry-link span { display: block; margin-top: 4px; color: #a096a9; font-size: 10px; }
+.mochi-app .diary-editor { padding: clamp(16px, 3vw, 27px); }
+.mochi-app .diary-editor > h2 { margin-top: 0; }
+.mochi-app .diary-editor .form-group textarea[name="body"] { min-height: 260px; font: 15px/1.8 "DM Sans", sans-serif; }
+.mochi-app .diary-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
+.mochi-app .diary-prompts { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 0; }
+.mochi-app .prompt-chip { padding: 7px 9px; border: 1px solid #eee4f3; border-radius: 999px; color: #866f98; background: #fdfaff; font-size: 10px; cursor: pointer; }
+.mochi-app .diary-photo { display: block; max-width: 100%; max-height: 260px; margin: 10px 0; border-radius: 14px; object-fit: cover; }
+.mochi-app .tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.mochi-app .tag-pill { padding: 4px 8px; border-radius: 999px; color: #8a71a0; background: #f4edf9; font-size: 9px; }
+
+.mochi-app .task-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; padding: 13px 15px; }
+.mochi-app .task-toolbar .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.mochi-app .task-toolbar .filter-pill { padding: 7px 10px; border: 0; border-radius: 999px; color: #83758e; background: transparent; font-size: 10px; cursor: pointer; }
+.mochi-app .task-toolbar .filter-pill.active { color: #6d557f; background: #f1e9f8; }
+.mochi-app .task-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; }
+.mochi-app .task-card { position: relative; min-width: 0; padding: 17px; border: 1px solid #eee4f2; border-radius: 17px; background: white; box-shadow: 0 8px 22px rgba(112, 82, 137, .07); }
+.mochi-app .task-card h2 { margin: 12px 0 6px; font-size: 15px; }
+.mochi-app .task-card .task-description { min-height: 32px; color: #8c8197; font-size: 11px; line-height: 1.45; }
+.mochi-app .task-title-link { text-decoration: none; }
+.mochi-app .card-top, .mochi-app .card-meta, .mochi-app .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mochi-app .card-meta { justify-content: flex-start; color: #968ba0; font-size: 10px; }
+.mochi-app .card-actions { justify-content: flex-end; margin-top: 10px; }
+.mochi-app .card-actions .icon-button { color: #9a82ab; text-decoration: none; }
+.mochi-app .task-category { padding: 4px 7px; border-radius: 999px; color: #8d799e; background: #f7f1fa; font-size: 9px; }
+.mochi-app .no-results { padding: 22px; color: #93889d; text-align: center; }
+.mochi-app .task-progress-card { margin-bottom: 15px; padding: 17px 19px; }
+.mochi-app .task-progress-card .progress-track { margin-top: 9px; }
+
+.mochi-app .mood-layout, .mochi-app .gratitude-layout, .mochi-app .memory-layout, .mochi-app .settings-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(270px, .9fr); gap: 16px; align-items: start; }
+.mochi-app .panel-pad { padding: 20px; }
+.mochi-app .mood-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin-bottom: 15px; }
+.mochi-app .stat-tile { padding: 13px; border: 1px solid #eee5f2; border-radius: 14px; background: #fff; }
+.mochi-app .stat-tile strong { display: block; color: #665577; font: 800 21px "Manrope", sans-serif; }
+.mochi-app .stat-tile span { color: #988ba1; font-size: 9px; }
+.mochi-app .mood-bars { display: grid; gap: 9px; margin-top: 15px; }
+.mochi-app .mood-bar-row { display: grid; grid-template-columns: 78px 1fr 25px; align-items: center; gap: 8px; color: #81748e; font-size: 10px; }
+.mochi-app .mood-bar-track { height: 8px; overflow: hidden; border-radius: 9px; background: #f0eaf4; }
+.mochi-app .mood-bar-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #c8b6f0, #edc3d9); }
+.mochi-app .mood-history { display: grid; gap: 8px; }
+.mochi-app .mood-history-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #f0eaf3; border-radius: 13px; background: white; }
+.mochi-app .mood-history-item .mood-emoji { width: 36px; height: 36px; }
+.mochi-app .mood-history-item strong { display: block; color: #655574; font-size: 11px; }
+.mochi-app .mood-history-item small { color: #9e93a7; font-size: 9px; }
+.mochi-app .mood-history-item a { margin-left: auto; color: #9b80af; font-size: 10px; text-decoration: none; }
+.mochi-app .gratitude-banner { margin-bottom: 14px; padding: 18px; border-radius: 16px; color: #705c80; background: linear-gradient(120deg, #f6edfc, #fff3f7); }
+.mochi-app .gratitude-banner p { margin: 7px 0 0; font: 600 16px/1.5 "Playfair Display", Georgia, serif; }
+.mochi-app .gratitude-list { display: grid; gap: 8px; padding: 0; list-style: none; }
+.mochi-app .gratitude-list li { padding: 11px 13px; border: 1px solid #f0e9f3; border-radius: 12px; color: #756681; background: #fff; font-size: 12px; }
+.mochi-app .checklist { display: grid; gap: 9px; margin: 6px 0 0; padding: 0; list-style: none; }
+.mochi-app .checklist label { display: flex; align-items: center; gap: 8px; color: #796b86; font-size: 11px; }
+.mochi-app .check-control { accent-color: #b69acb; }
+.mochi-app .history-links { display: grid; gap: 6px; margin-top: 12px; }
+.mochi-app .history-links a { padding: 9px; border-radius: 10px; color: #75647f; background: #faf6fc; font-size: 10px; text-decoration: none; }
+
+.mochi-app .calendar-card { padding: 21px; }
+.mochi-app .calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.mochi-app .calendar-head h1 { margin: 0; }
+.mochi-app .calendar-controls { display: flex; gap: 8px; }
+.mochi-app .calendar-controls a { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px; color: #806b94; background: #f4edf8; text-decoration: none; }
+.mochi-app .calendar-weekdays, .mochi-app .calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); }
+.mochi-app .calendar-weekdays { margin-bottom: 6px; color: #9a8da3; text-align: center; font-size: 10px; font-weight: 700; }
+.mochi-app .calendar-day { position: relative; min-height: 86px; padding: 8px; border: 1px solid #f2edf4; background: rgba(255,255,255,.7); }
+.mochi-app .calendar-day:first-child { border-radius: 10px 0 0 0; }
+.mochi-app .calendar-day-num { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 9px; color: #786c83; font-size: 11px; }
+.mochi-app .calendar-day.today .calendar-day-num { color: white; background: #b99acb; }
+.mochi-app .calendar-day.outside { opacity: .42; }
+.mochi-app .calendar-day-markers { display: flex; gap: 4px; margin-top: 6px; }
+.mochi-app .calendar-marker { width: 7px; height: 7px; border-radius: 50%; background: #c5a5d4; }
+.mochi-app .calendar-marker.mood { background: #edb6cb; }
+.mochi-app .calendar-day a { text-decoration: none; }
+.mochi-app .calendar-legend { display: flex; gap: 15px; margin-top: 15px; color: #91869a; font-size: 10px; }
+.mochi-app .calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+.mochi-app .memory-form { position: sticky; top: 20px; }
+.mochi-app .memory-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.mochi-app .memory-card { overflow: hidden; border: 1px solid #eee4f2; border-radius: 17px; background: white; box-shadow: 0 8px 22px rgba(112,82,137,.07); }
+.mochi-app .memory-card:nth-child(3n+1) { grid-row: span 2; }
+.mochi-app .memory-image { width: 100%; max-height: 310px; display: block; object-fit: cover; background: linear-gradient(130deg,#f3e8fa,#fcebf3); }
+.mochi-app .memory-image-placeholder { min-height: 150px; display: grid; place-items: center; color: #b199c8; background: linear-gradient(130deg,#f3e8fa,#fcebf3); font-size: 38px; }
+.mochi-app .memory-copy { padding: 13px; }
+.mochi-app .memory-copy h3 { margin: 0 0 4px; color: #635372; font: 700 14px "Manrope", sans-serif; }
+.mochi-app .memory-copy p { margin: 6px 0; color: #8e8298; font-size: 11px; line-height: 1.5; }
+.mochi-app .memory-meta { display: flex; justify-content: space-between; color: #a196aa; font-size: 9px; }
+.mochi-app .memory-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 9px; }
+.mochi-app .memory-actions a, .mochi-app .memory-actions button { padding: 0; border: 0; color: #9279a6; background: none; font-size: 10px; text-decoration: none; cursor: pointer; }
+
+.mochi-app .settings-section { margin-bottom: 14px; }
+.mochi-app .settings-section h2 { margin-top: 0; }
+.mochi-app .settings-section > p { color: #93879d; font-size: 11px; line-height: 1.5; }
+.mochi-app .settings-section .task-form { margin-top: 14px; }
+.mochi-app .settings-section form + form { border-top: 1px solid #eee8f2; margin-top: 17px; padding-top: 17px; }
+.mochi-app .danger-zone { border-color: #f1dce4; background: #fffafb; }
+.mochi-app .danger-zone h2 { color: #925b70; }
+.mochi-app .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mochi-app .file-input { padding: 8px 10px; border: 1px dashed #dccde6; border-radius: 11px; background: #fdfaff; }
+
+.mochi-app.theme-dark {
+    --mochi-cream: #211a2c; --mochi-card: rgba(48, 39, 61, .94); --mochi-purple: #eee4f5; --mochi-muted: #b5a8bf; --mochi-line: #493c57; --mochi-shadow: 0 14px 38px rgba(0,0,0,.2);
+    color: #eee4f5; background: radial-gradient(ellipse at 82% 0%, #433454, transparent 35rem), #211a2c;
+}
+.mochi-app.theme-dark .sidebar { background: rgba(39,31,50,.94); border-color: #493c57; }
+.mochi-app.theme-dark .topbar { background: rgba(36,28,47,.65); border-color: #493c57; }
+.mochi-app.theme-dark .brand, .mochi-app.theme-dark .topbar-date strong, .mochi-app.theme-dark h1, .mochi-app.theme-dark h2, .mochi-app.theme-dark .task-card h2 { color: #eee4f5; }
+.mochi-app.theme-dark .side-nav a, .mochi-app.theme-dark .mini-entry strong, .mochi-app.theme-dark .mini-task-title, .mochi-app.theme-dark .form-group label { color: #d3c4df; }
+.mochi-app.theme-dark .side-nav a.active, .mochi-app.theme-dark .side-nav a:hover, .mochi-app.theme-dark .soft-card, .mochi-app.theme-dark .task-card, .mochi-app.theme-dark .diary-editor, .mochi-app.theme-dark .diary-sidebar, .mochi-app.theme-dark .form-card, .mochi-app.theme-dark .auth-card, .mochi-app.theme-dark .mood-history-item, .mochi-app.theme-dark .memory-card { background: #30273d; border-color: #4a3c59; }
+.mochi-app.theme-dark .welcome-panel, .mochi-app.theme-dark .quote-card, .mochi-app.theme-dark .gratitude-banner { background: linear-gradient(120deg,#3d304d,#403044); }
+.mochi-app.theme-dark .form-control, .mochi-app.theme-dark .task-form input, .mochi-app.theme-dark .task-form select, .mochi-app.theme-dark .task-form textarea, .mochi-app.theme-dark .diary-filter-form input, .mochi-app.theme-dark .diary-filter-form select { color: #eee4f5; background: #261e31; border-color: #554763; }
+.mochi-app.theme-dark .calendar-day { background: #30273d; border-color: #4b3d59; }
+.mochi-app.theme-dark .calendar-day-num, .mochi-app.theme-dark .diary-entry-link strong { color: #dfd2e7; }
+.mochi-app.theme-dark .memory-copy h3, .mochi-app.theme-dark .speech-card p, .mochi-app.theme-dark .gratitude-list li { color: #e2d5eb; }
+.mochi-app.theme-dark .gratitude-list li, .mochi-app.theme-dark .stat-tile { background: #30273d; border-color: #4b3d59; }
+.mochi-app.theme-dark .stat-tile strong { color: #eee4f5; }
+.mochi-app.theme-dark .calendar-day.today .calendar-day-num { background: #ad8ec3; }
+.mochi-app .mochi-sparkles { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.mochi-app .mochi-sparkles i { position: absolute; color: rgba(183,153,206,.3); font-style: normal; animation: sparkle 5s ease-in-out infinite; }
+.mochi-app .mochi-sparkles i:nth-child(1) { top: 17%; right: 8%; font-size: 20px; }
+.mochi-app .mochi-sparkles i:nth-child(2) { top: 55%; left: 28%; animation-delay: 1s; }
+.mochi-app .mochi-sparkles i:nth-child(3) { top: 82%; right: 20%; font-size: 14px; animation-delay: 2s; }
+.mochi-app .mochi-sparkles i:nth-child(4) { top: 31%; left: 50%; animation-delay: 3s; }
+.mochi-app .mobile-backdrop { display: none; }
+
+@keyframes avatar-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes avatar-wave { 0%,70%,100% { transform: rotate(0); } 76%,88% { transform: rotate(-17deg); } 82%,94% { transform: rotate(8deg); } }
+@keyframes avatar-blink { 0%,45%,48%,100% { transform: scaleY(0); } 46.5% { transform: scaleY(1); } }
+@keyframes sparkle { 0%,100% { opacity: .25; transform: scale(.8) rotate(0); } 50% { opacity: .75; transform: scale(1.15) rotate(20deg); } }
+
+@media (max-width: 1120px) {
+    .mochi-app .dashboard-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .mochi-app .quote-card { grid-column: span 1; }
+    .mochi-app .task-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 800px) {
+    .mochi-app .sidebar { width: 260px; transform: translateX(-105%); transition: transform .25s ease; }
+    .mochi-app .sidebar.sidebar-open { transform: translateX(0); }
+    .mochi-app .app-main { width: 100%; margin-left: 0; }
+    .mochi-app .mobile-menu { display: grid; }
+    .mochi-app.sidebar-collapsed .sidebar { width: 260px; padding: 27px 18px 17px; }
+    .mochi-app.sidebar-collapsed .app-main { width: 100%; margin-left: 0; }
+    .mochi-app.sidebar-collapsed .brand { justify-content: flex-start; padding: 0 8px; }
+    .mochi-app.sidebar-collapsed .brand-copy { display: grid; }
+    .mochi-app.sidebar-collapsed .nav-caption, .mochi-app.sidebar-collapsed .sidebar-note { display: block; }
+    .mochi-app.sidebar-collapsed .sidebar-user > span:nth-child(2) { display: grid; }
+    .mochi-app.sidebar-collapsed .side-nav a { justify-content: flex-start; padding: 0 12px; font-size: 13px; }
+    .mochi-app.sidebar-collapsed .side-nav a span { width: 20px; font-size: 19px; }
+    .mochi-app .topbar { justify-content: flex-start; gap: 13px; padding: 0 18px; }
+    .mochi-app .topbar-actions { margin-left: auto; }
+    .mochi-app .topbar-date .eyebrow { display: none; }
+    .mochi-app .topbar-date strong { font-size: 11px; }
+    .mochi-app .page-shell { padding: 23px 18px; }
+    .mochi-app .mobile-backdrop.visible { position: fixed; inset: 0; z-index: 19; display: block; background: rgba(48,36,57,.25); }
+    .mochi-app .diary-page { grid-template-columns: 1fr; }
+    .mochi-app .diary-sidebar { position: static; }
+    .mochi-app .diary-entries { max-height: 160px; }
+    .mochi-app .mood-layout, .mochi-app .gratitude-layout, .mochi-app .memory-layout, .mochi-app .settings-layout { grid-template-columns: 1fr; }
+    .mochi-app .memory-form { position: static; }
+}
+@media (max-width: 560px) {
+    .mochi-app .topbar { height: 69px; }
+    .mochi-app .topbar-date strong { max-width: 160px; overflow: hidden; white-space: nowrap; }
+    .mochi-app .topbar-action { width: 38px; min-width: 38px; padding: 0; overflow: hidden; font-size: 0; }
+    .mochi-app .topbar-action span { font-size: 18px; }
+    .mochi-app .icon-round { display: none; }
+    .mochi-app .page-shell { padding: 18px 13px; }
+    .mochi-app .page-heading { align-items: flex-start; flex-direction: column; }
+    .mochi-app .dashboard-welcome { grid-template-columns: 1fr; }
+    .mochi-app .welcome-panel { min-height: 220px; padding: 22px; }
+    .mochi-app .welcome-copy { max-width: 78%; }
+    .mochi-app .welcome-copy h1 { font-size: 25px; }
+    .mochi-app .welcome-avatar { right: -14px; width: 150px; height: 150px; }
+    .mochi-app .speech-card { min-height: 115px; }
+    .mochi-app .dashboard-grid { grid-template-columns: 1fr; }
+    .mochi-app .task-grid, .mochi-app .memory-gallery { grid-template-columns: 1fr; }
+    .mochi-app .memory-card:nth-child(3n+1) { grid-row: auto; }
+    .mochi-app .task-toolbar { align-items: flex-start; flex-direction: column; }
+    .mochi-app .diary-meta-grid, .mochi-app .mood-stats { grid-template-columns: 1fr; }
+    .mochi-app .calendar-card { padding: 13px; }
+    .mochi-app .calendar-day { min-height: 56px; padding: 4px; }
+    .mochi-app .calendar-day-num { width: 22px; height: 22px; font-size: 10px; }
+    .mochi-app .calendar-head h1 { font-size: 24px; }
+    .mochi-app .calendar-weekdays { font-size: 8px; }
+    .mochi-app .calendar-weekdays, .mochi-app .calendar-week { grid-template-columns: repeat(7,minmax(0,1fr)); }
+    .mochi-app .form-actions, .mochi-app .detail-actions { flex-wrap: wrap; }
+    .mochi-app .detail-grid { gap: 16px; flex-wrap: wrap; }
+}

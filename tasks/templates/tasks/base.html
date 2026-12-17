@@ -1,0 +1,99 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff9f5">
+    <title>{% block title %}Mochi Diary — A little space of mine ♡{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/tasks.css' %}">
+    <link rel="stylesheet" href="{% static 'tasks/css/mochi.css' %}">
+</head>
+<body class="mochi-app {% if mochi_profile.theme == 'dark' %}theme-dark{% endif %}" style="--user-accent:{{ mochi_profile.accent_color|default:'#c8b6f0' }}">
+    <div class="mochi-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{% url 'tasks:task-list' %}">
+                <span class="brand-mark">♡</span>
+                <span class="brand-copy"><strong>MOCHI DIARY</strong><small>A LITTLE SPACE OF MINE</small></span>
+            </a>
+            <p class="nav-caption">YOUR LITTLE UNIVERSE</p>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a class="{% if request.resolver_match.url_name == 'task-list' %}active{% endif %}" href="{% url 'tasks:task-list' %}"><span>⌂</span>Home</a>
+                <a class="{% if request.resolver_match.url_name == 'diary' %}active{% endif %}" href="{% url 'tasks:diary' %}"><span>▤</span>My diary</a>
+                <a class="{% if request.resolver_match.url_name == 'calendar' %}active{% endif %}" href="{% url 'tasks:calendar' %}"><span>▦</span>Calendar</a>
+                <a class="{% if request.resolver_match.url_name == 'moods' %}active{% endif %}" href="{% url 'tasks:moods' %}"><span>☼</span>Mood tracker</a>
+                <a class="{% if request.resolver_match.url_name == 'todo-list' or request.resolver_match.url_name == 'task-create' or request.resolver_match.url_name == 'task-detail' or request.resolver_match.url_name == 'task-update' %}active{% endif %}" href="{% url 'tasks:todo-list' %}"><span>☑</span>To-do list</a>
+                <a class="{% if request.resolver_match.url_name == 'gratitude' %}active{% endif %}" href="{% url 'tasks:gratitude' %}"><span>♡</span>Gratitude corner</a>
+                <a class="{% if request.resolver_match.url_name == 'memories' %}active{% endif %}" href="{% url 'tasks:memories' %}"><span>▧</span>Memory vault</a>
+                <a class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}" href="{% url 'tasks:settings' %}"><span>⚙</span>Settings</a>
+            </nav>
+            <div class="sidebar-note">
+                <span class="note-sparkle">✧</span>
+                <p>A soft place to land, whenever you need one.</p>
+            </div>
+            {% if user.is_authenticated %}
+            <div class="sidebar-user">
+                <span class="user-avatar">♡</span>
+                <span><strong>{{ mochi_profile.display_name|default:user.username }}</strong><small>your private space</small></span>
+                <form method="post" action="{% url 'tasks:logout' %}">{% csrf_token %}<button class="logout-button" aria-label="Sign out" title="Sign out">↗</button></form>
+            </div>
+            {% endif %}
+        </aside>
+        <div class="app-main">
+            <header class="topbar">
+                <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Toggle navigation">☰</button>
+                <div class="topbar-date">
+                    <span class="eyebrow" id="greeting-period">A LITTLE MOMENT FOR YOU</span>
+                    <strong><time id="live-date"></time><span class="date-divider">·</span><time id="live-clock"></time></strong>
+                </div>
+                <div class="topbar-actions">
+                    <a class="button button-primary topbar-action" href="{% url 'tasks:diary' %}"><span>＋</span> Quick journal</a>
+                    <a class="icon-round" href="{% url 'tasks:focus' %}" aria-label="Open focus room" title="Focus room">☾</a>
+                </div>
+            </header>
+            {% if messages %}
+                <div class="messages mochi-messages" role="status" aria-live="polite">
+                    {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+                </div>
+            {% endif %}
+            <main class="page-shell">{% block content %}{% endblock %}</main>
+            <footer class="mochi-footer">Made with a little love, just for Muskan ♡</footer>
+        </div>
+    </div>
+    <div class="mobile-backdrop" id="mobile-backdrop"></div>
+    <script>
+        const timeNow = new Date();
+        const clock = document.getElementById('live-clock');
+        const dateLabel = document.getElementById('live-date');
+        const period = document.getElementById('greeting-period');
+        function updateClock() {
+            const now = new Date();
+            clock.textContent = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:true}).format(now);
+            dateLabel.textContent = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata',weekday:'long',month:'long',day:'numeric'}).format(now);
+            const hour = Number(new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Kolkata',hour:'numeric',hour12:false}).format(now));
+            period.textContent = hour >= 5 && hour < 12 ? 'A SOFT START TO YOUR DAY' : hour < 17 && hour >= 12 ? 'A LITTLE MOMENT FOR YOU' : hour < 20 && hour >= 17 ? 'A COZY EVENING AWAITS' : 'YOUR QUIET LITTLE CORNER';
+        }
+        updateClock();
+        setInterval(updateClock, 30000);
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('mobile-backdrop');
+        document.getElementById('mobile-menu').addEventListener('click', () => {
+            if (window.matchMedia('(max-width: 800px)').matches) {
+                sidebar.classList.toggle('sidebar-open');
+                backdrop.classList.toggle('visible');
+            } else {
+                document.body.classList.toggle('sidebar-collapsed');
+            }
+        });
+        backdrop.addEventListener('click', () => {
+            sidebar.classList.remove('sidebar-open');
+            backdrop.classList.remove('visible');
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Unlock Mochi Diary{% endblock %}
+
+{% block content %}
+<article class="auth-card">
+    <div class="auth-mark" aria-hidden="true">&#128274;</div>
+    <p class="eyebrow">Private workspace</p>
+    <h1>Welcome back</h1>
+    <p class="auth-copy">Sign in to open your private little universe.</p>
+
+    <form method="post" class="task-form">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="button button-primary auth-submit">Unlock</button>
+    </form>
+
+    <div class="auth-links">
+        <a href="{% url 'tasks:recover' %}">Forgot password?</a>
+        <a href="{% url 'tasks:register' %}">Create private account</a>
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "tasks/base.html" %}
+{% block title %}Mood Tracker | Mochi Diary{% endblock %}
+{% block content %}
+<header class="page-heading"><div><span class="eyebrow">EVERY FEELING IS WELCOME HERE</span><h1>Mood garden</h1><p>Notice how you feel, with no need to change it.</p></div></header>
+<div class="mood-layout">
+    <section class="soft-card panel-pad">
+        <div class="section-heading"><h2>{% if entry %}A little mood update{% else %}How are you feeling?{% endif %}</h2><span class="quote-mark">☁</span></div>
+        <form method="post" class="mochi-form">
+            {% csrf_token %}
+            {% if entry %}<input type="hidden" name="mood_id" value="{{ entry.pk }}">{% endif %}
+            {% for field in form %}
+            <div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            {% endfor %}
+            <button type="submit" class="button button-primary">Save my check-in ♡</button>
+        </form>
+        <div class="mood-stats" style="margin-top:20px">
+            <div class="stat-tile"><strong>{{ weekly_count }}</strong><span>check-ins this week</span></div>
+            <div class="stat-tile"><strong>{{ monthly_count }}</strong><span>this month</span></div>
+            <div class="stat-tile"><strong>{% if most_common %}{{ most_common }}{% else %}—{% endif %}</strong><span>most common lately</span></div>
+        </div>
+    </section>
+    <section class="soft-card panel-pad">
+        <div class="section-heading"><h2>Your mood garden</h2><span class="muted" style="font-size:10px">This month</span></div>
+        {% if mood_totals %}
+        <div class="mood-bars">{% for row in mood_totals %}
+            <div class="mood-bar-row"><span>{{ row.label }}</span><div class="mood-bar-track"><span style="width:{{ row.percent }}%"></span></div><strong>{{ row.total }}</strong></div>
+        {% endfor %}</div>
+        {% else %}<p class="empty-copy" style="font-size:12px">Your little mood garden is ready to grow.</p>{% endif %}
+    </section>
+    <section class="soft-card panel-pad" style="grid-column:1/-1">
+        <div class="section-heading"><h2>Recent feelings</h2><span class="muted" style="font-size:10px">A gentle look back</span></div>
+        {% if moods %}<div class="mood-history">
+            {% for item in moods %}
+            <article class="mood-history-item">
+                <span class="mood-emoji">{% if item.mood == 'happy' %}☀️{% elif item.mood == 'sad' %}🌧️{% elif item.mood == 'excited' %}✨{% elif item.mood == 'anxious' %}🫧{% elif item.mood == 'peaceful' %}☁️{% elif item.mood == 'angry' %}🌶️{% elif item.mood == 'grateful' %}🌷{% elif item.mood == 'tired' %}🌙{% elif item.mood == 'loved' %}💗{% else %}🌱{% endif %}</span>
+                <span><strong>{{ item.get_mood_display }}</strong><small>{{ item.entry_date|date:"l, M j" }}{% if item.note %} · {{ item.note|truncatechars:60 }}{% endif %}</small></span>
+                <a href="{% url 'tasks:moods' %}?edit={{ item.pk }}">Edit</a>
+            </article>
+            {% endfor %}
+        </div>{% else %}<div class="empty-state"><div class="empty-icon">☁</div><h2>No check-ins just yet</h2><p>Your feelings are welcome whenever you're ready.</p></div>{% endif %}
+    </section>
+</div>
+{% endblock %}

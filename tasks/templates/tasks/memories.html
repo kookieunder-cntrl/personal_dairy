@@ -1,0 +1,40 @@
+{% extends "tasks/base.html" %}
+{% block title %}Memory Vault | Mochi Diary{% endblock %}
+{% block content %}
+<header class="page-heading"><div><span class="eyebrow">LITTLE THINGS I NEVER WANT TO FORGET</span><h1>My memory vault</h1><p>Keep the small, bright moments close.</p></div></header>
+<div class="memory-layout">
+    <aside class="soft-card panel-pad memory-form">
+        <div class="section-heading"><h2>{% if editing_memory %}Edit a memory{% else %}Keep a little moment{% endif %}</h2><span class="quote-mark">✧</span></div>
+        <form method="post" enctype="multipart/form-data" class="mochi-form">
+            {% csrf_token %}
+            {% if editing_memory %}<input type="hidden" name="memory_id" value="{{ editing_memory.pk }}">{% endif %}
+            {% for field in form %}
+            <div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.name == 'photo' %}<span class="help-text">PNG, JPEG, GIF, or WebP · up to 5 MB</span>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            {% endfor %}
+            {% if editing_memory and editing_memory.photo %}<img class="diary-photo" src="{% url 'tasks:private-photo' 'memory' editing_memory.pk %}" alt="Photo for {{ editing_memory.title }}">{% endif %}
+            <button type="submit" class="button button-primary">{% if editing_memory %}Save changes{% else %}Save this memory ♡{% endif %}</button>
+            {% if editing_memory %}<a class="button button-secondary" href="{% url 'tasks:memories' %}">Cancel edit</a>{% endif %}
+        </form>
+    </aside>
+    <section>
+        {% if memories %}
+        <div class="memory-gallery">
+            {% for item in memories %}
+            <article class="memory-card">
+                {% if item.photo %}<img class="memory-image" src="{% url 'tasks:private-photo' 'memory' item.pk %}" alt="{{ item.title }}">
+                {% else %}<div class="memory-image-placeholder" aria-hidden="true">✿</div>{% endif %}
+                <div class="memory-copy">
+                    <h3>{{ item.title }}</h3>
+                    <div class="memory-meta"><span>{{ item.memory_date|date:"M j, Y" }}</span><span>{{ item.get_category_display }}</span></div>
+                    {% if item.description %}<p>{{ item.description|linebreaksbr }}</p>{% endif %}
+                    <div class="memory-actions"><a href="{% url 'tasks:memories' %}?edit={{ item.pk }}">Edit</a>
+                        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="memory_id" value="{{ item.pk }}"><button type="submit" onclick="return confirm('Remove this memory from your vault?')">Delete</button></form>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}<div class="soft-card empty-state"><div class="empty-icon">✿</div><h2>Your vault is ready</h2><p>Save a photo, a place, or a moment that made you smile.</p></div>{% endif %}
+    </section>
+</div>
+{% endblock %}

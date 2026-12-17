@@ -1,0 +1,72 @@
+{% extends "tasks/base.html" %}
+{% block title %}To-do List | Mochi Diary{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div><span class="eyebrow">GENTLE PLANS, ONE STEP AT A TIME</span><h1>My little to-do list</h1><p>Make space for what matters, and be kind to yourself along the way.</p></div>
+    <a class="button button-primary" href="{% url 'tasks:task-create' %}">＋ Add a task</a>
+</header>
+<section class="soft-card task-progress-card">
+    <div class="section-heading"><h2>Today's progress</h2><strong>{{ productivity }}%</strong></div>
+    <div class="progress-track"><span style="width:{{ productivity }}%"></span></div>
+    <div class="progress-note"><span>{{ completed_today }} little steps completed</span><span>{{ planned_today }} planned for today</span></div>
+</section>
+<section class="soft-card task-toolbar" aria-label="Task filters">
+    <input id="task-search" class="search-control" style="max-width:260px" type="search" placeholder="Search your tasks..." autocomplete="off">
+    <div class="filter-pills" role="group" aria-label="Filter by status">
+        <button class="filter-pill active" type="button" data-status="all">All</button>
+        <button class="filter-pill" type="button" data-status="todo">To do</button>
+        <button class="filter-pill" type="button" data-status="in_progress">In progress</button>
+        <button class="filter-pill" type="button" data-status="done">Done</button>
+    </div>
+</section>
+{% if tasks %}
+<div class="task-grid" id="task-grid">
+    {% for task in tasks %}
+    <article class="task-card status-{{ task.status }}" data-status="{{ task.status }}" data-title="{{ task.title|lower }}" data-description="{{ task.description|lower }}" data-category="{{ task.get_category_display|lower }}">
+        <div class="card-top">
+            <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+            <span class="task-category">{{ task.get_category_display }}</span>
+        </div>
+        <a class="task-title-link" href="{% url 'tasks:task-detail' task.pk %}"><h2 class="{% if task.status == 'done' %}done{% endif %}">{{ task.title }}</h2></a>
+        <p class="task-description">{% if task.description %}{{ task.description|truncatechars:105 }}{% else %}A small step in your day.{% endif %}</p>
+        <div class="card-meta"><span class="status-label">{{ task.get_status_display }}</span>{% if task.due_date %}<span class="due-date">♡ {{ task.due_date|date:"M j" }}</span>{% endif %}</div>
+        <div class="card-actions">
+            <form method="post" action="{% url 'tasks:task-toggle' task.pk %}">{% csrf_token %}<button class="button button-secondary" style="min-height:31px;padding:0 10px;font-size:10px" type="submit">{% if task.status == 'done' %}Reopen{% else %}Mark done{% endif %}</button></form>
+            <a class="icon-button edit-button" href="{% url 'tasks:task-update' task.pk %}" aria-label="Edit {{ task.title }}">✎</a>
+            <a class="icon-button delete-button" href="{% url 'tasks:task-delete' task.pk %}" aria-label="Delete {{ task.title }}">⌫</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="soft-card empty-state"><div class="empty-icon">✧</div><h2>No tasks just yet</h2><p>Add a small goal or reminder to get started.</p><a class="button button-primary" href="{% url 'tasks:task-create' %}">Create your first task</a></div>
+{% endif %}
+<p class="no-results" id="no-results" hidden>No tasks match this filter.</p>
+{% endblock %}
+{% block scripts %}
+<script>
+    const searchInput = document.getElementById('task-search');
+    const taskCards = [...document.querySelectorAll('.task-card')];
+    const filterButtons = [...document.querySelectorAll('.filter-pill')];
+    const noResults = document.getElementById('no-results');
+    let activeStatus = 'all';
+    function filterTasks() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+        taskCards.forEach(card => {
+            const matchesStatus = activeStatus === 'all' || card.dataset.status === activeStatus;
+            const matchesSearch = `${card.dataset.title} ${card.dataset.description} ${card.dataset.category}`.includes(query);
+            card.hidden = !(matchesStatus && matchesSearch);
+            if (!card.hidden) visibleCount++;
+        });
+        noResults.hidden = visibleCount > 0;
+    }
+    searchInput.addEventListener('input', filterTasks);
+    filterButtons.forEach(button => button.addEventListener('click', () => {
+        filterButtons.forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        activeStatus = button.dataset.status;
+        filterTasks();
+    }));
+</script>
+{% endblock %}
